@@ -15,10 +15,10 @@ module IatsPayments
     end
 
     def call(operation_name, locals = {}, &block)
-      locals[:message][:agent_code] = agent_code if locals[:message] && locals[:message][:agent_code].blank?
-      locals[:message][:password] = password if locals[:message] && locals[:message][:password].blank?
+      locals[:message][:agent_code] = agent_code if locals[:message] && locals[:message][:agent_code].to_s.empty?
+      locals[:message][:password] = password if locals[:message] && locals[:message][:password].to_s.empty?
       response = soap_client.call(operation_name, locals, &block)
-      if response.body["#{operation_name}v1_response".to_sym].present?
+      if response.body["#{operation_name}v1_response".to_sym]
         response.body["#{operation_name}v1_response".to_sym]["#{operation_name}v1_result".to_sym][:iatsresponse]
       else
         response.body["#{operation_name}_v1_response".to_sym]["#{operation_name}_v1_result".to_sym][:iatsresponse]
